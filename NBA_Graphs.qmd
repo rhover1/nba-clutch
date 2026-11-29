@@ -1,0 +1,126 @@
+---
+title: "NBA Graphs"
+format: html
+---
+
+```{r r-setup}
+#| include: false
+
+library(tidyverse)
+library(reticulate)
+library(ggplot2)
+
+```
+
+
+```{r data-setup}
+
+clutch_vs_nonclutch_qualified <- read_csv("clutch_vs_non_clutch_qualified.csv")
+cluth_vs_nonclutch_allplayers <- read_csv("clutch_vs_non_clutch_all_players.csv")
+
+```
+
+```{r clutch vs. non clutch shots total}
+#|include: false
+
+X <- clutch_vs_nonclutch_qualified$non_clutch_FGA
+Y <- clutch_vs_nonclutch_qualified$clutch_FGA
+
+
+clutch_vs_nonclutch_qualified |>
+  ggplot(aes(x = X, y = Y)) +
+  geom_point(color = "grey") +
+  geom_smooth(method = "lm", se = TRUE, aes(color = "Linear Fit")) +
+  labs(
+    title = "Line Trend in Clutch vs. Non Clutch FG Totals",
+    x = "Non-Clutch Field Goals Total",
+    y = "Clutch Field Goals Total",
+    caption = "Data retrieved from a Post-EDA dataset. n = 1040. Each dot is a player."
+  )
+
+ggsave("clutch_vs_nonclutch_totalFG.png", )
+
+```
+
+```{r scatterplot Clutch FG PCT vs Clutch FG Made}
+
+Y <- clutch_vs_nonclutch_qualified$clutch_FG_pct
+X <- clutch_vs_nonclutch_qualified$clutch_FGM
+
+clutch_vs_nonclutch_qualified |>
+  ggplot(aes(x = X, y = Y)) +
+    geom_point(color = "grey") +
+    geom_smooth(method = "lm", se = TRUE, aes(color = "Linear Fit")) +
+    labs(
+      title = "Line Trend in Clutch FGs Percentages vs. Total Clutch FGs",
+      x = "Total Clutch FGs",
+      y = "Clutch FG Percentages (Shots Made)",
+      caption = "Data retrieved from a Post-EDA dataset. n = 1040. Each dot is a player."
+    )
+
+
+
+```
+
+```{r scatterplot Non-Clutch FG PCT vs. Non Clutch FG Made}
+
+X <- clutch_vs_nonclutch_qualified$non_clutch_FGM
+Y <- clutch_vs_nonclutch_qualified$non_clutch_FG_pct
+
+clutch_vs_nonclutch_qualified |>
+  ggplot(aes(x = X, y = Y)) +
+  geom_point(color = "grey") +
+  geom_smooth(method = "lm", se = TRUE, aes(color = "Linear Fit")) +
+  labs(
+    title = "Line Trend in Non-Clutch FGs Made vs. Non-Clutch FG PCTs",
+    x = "Total Non-Clutch FGs",
+    y = "Non-Clutch FG PCTs",
+    caption = "Data retrieved from a Post-EDA dataset. n = 1040. Each dot is a player."
+  )
+
+
+
+```
+
+```{r fixing PCT columns}
+
+clutch_vs_nonclutch_qualified <- clutch_vs_nonclutch_qualified |> 
+  mutate(
+    clutch_2PT_FG_pct_fix = clutch_2PT_FG_pct * 100,
+    clutch_3PT_FG_pct_fix = clutch_3PT_FG_pct * 100
+  ) 
+
+X <- clutch_vs_nonclutch_qualified$clutch_2PT_FG_pct_fix
+X2 <- clutch_vs_nonclutch_qualified$clutch_3PT_FG_pct_fix
+
+clutch_vs_nonclutch_qualified |> 
+  ggplot(aes(x = X)) +
+  geom_histogram(bins = 50, color = "white", na.rm = TRUE) +
+  labs(
+    title = "Distribution of 2 PT Clutch FG PCTs",
+    x = "2 PT Clutch FG PCTs",
+    y = "Num of Players",
+    caption = "n = 1040. Each bar represents a select number of players who fall under a percentage range."
+  ) + 
+  theme(
+    plot.title = element_text(hjust = 0.5)
+  )
+
+clutch_vs_nonclutch_qualified |> 
+  ggplot(aes(x = X2)) +
+  geom_histogram(bins = 50, color = "white", na.rm = TRUE) +
+  labs(
+    title = "Distribution of 3PT Clutch FG PCTs",
+    x = "3 PT Clutch FG PCTs",
+    y = "Num of Players",
+    caption = "n = 1040. Each bar represents a select number of players who fall under a percentage range."
+  ) + 
+  theme(
+    plot.title = element_text(hjust = 0.5)
+  )
+
+
+
+```
+
+
