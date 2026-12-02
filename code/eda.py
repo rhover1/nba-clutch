@@ -200,6 +200,12 @@ def print_audit_log(audit_log: list[dict]) -> pd.DataFrame:
     print(log_df[summary_cols].to_string(index=False))
     return log_df
 
+def print_league_fg_diff(shots: pd.DataFrame) -> None:
+    """Print pooled league-wide clutch vs. non-clutch FG% and pp difference."""
+    nc_fg = shots.loc[~shots["is_clutch"], "shot_made"].mean() * 100.0
+    c_fg = shots.loc[shots["is_clutch"], "shot_made"].mean() * 100.0
+    print(f"League FG%: Non-clutch {nc_fg:.2f}% -> Clutch {c_fg:.2f}% ({c_fg - nc_fg:+.2f} pp)")
+
 def main() -> None:
     audit_log: list[dict] = []
 
@@ -226,6 +232,8 @@ def main() -> None:
     filtered_comparison.to_csv("output/clutch_vs_non_clutch_qualified.csv", index=False)
     log_df.to_csv("output/pipeline_step_log.csv", index=False)
     print("\nExported CSVs to 'output/'")
+    print("\n")
+    print_league_fg_diff(shots_df)
 
 
 if __name__ == "__main__":
